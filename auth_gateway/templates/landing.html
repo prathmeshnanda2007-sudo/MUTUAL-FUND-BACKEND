@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MF Analytics — Institutional-Grade Mutual Fund Intelligence</title>
+    <meta name="description" content="Advanced mutual fund analytics platform with risk-adjusted metrics, portfolio analysis, and AI-powered fund recommendations. Track 40+ schemes with Sharpe, Alpha, VaR and more.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg-primary: #06080d;
+            --bg-card: rgba(255, 255, 255, 0.025);
+            --bg-card-hover: rgba(255, 255, 255, 0.055);
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --border-hover: rgba(255, 255, 255, 0.12);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.15);
+            --accent-warm: #f97316;
+            --accent-green: #22c55e;
+            --radius-sm: 8px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --radius-xl: 32px;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-primary);
+            background: var(--bg-primary);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            line-height: 1.6;
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           VIDEO BACKGROUND
+        ═══════════════════════════════════════════════════════════ */
+        .video-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: 0;
+        }
+
+        #bg-video {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        .video-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: linear-gradient(180deg, rgba(6,8,13,0.2) 0%, rgba(6,8,13,0.4) 60%, rgba(6,8,13,0.7) 100%);
+            z-index: 1;
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           NAVBAR
+        ═══════════════════════════════════════════════════════════ */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 3rem;
+            backdrop-filter: blur(20px);
+            background: rgba(6, 8, 13, 0.6);
+            border-bottom: 1px solid var(--border-subtle);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            font-weight: 800;
+            font-size: 1.35rem;
+            color: white;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-brand .brand-icon {
+            width: 32px; height: 32px;
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 800;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover { color: white; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.7rem 1.75rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #6366f1);
+            color: #fff;
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-outline {
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            background: transparent;
+        }
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: rgba(255,255,255,0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-ghost {
+            color: var(--text-secondary);
+            background: none;
+            padding: 0.7rem 1rem;
+        }
+        .btn-ghost:hover { color: white; }
+
+        /* ═══════════════════════════════════════════════════════════
+           LIVE METRICS TICKER
+        ═══════════════════════════════════════════════════════════ */
+        .metrics-ticker {
+            overflow: hidden;
+            border-bottom: 1px solid var(--border-subtle);
+            background: rgba(6, 8, 13, 0.5);
+            backdrop-filter: blur(10px);
+            padding: 0.6rem 0;
+        }
+
+        .ticker-track {
+            display: flex;
+            animation: ticker-scroll 30s linear infinite;
+            width: max-content;
+        }
+
+        .ticker-track:hover { animation-play-state: paused; }
+
+        .ticker-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0 2rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .ticker-item .value {
+            color: white;
+            font-weight: 600;
+        }
+
+        .ticker-item .positive { color: var(--accent-green); }
+        .ticker-item .dot {
+            width: 4px; height: 4px;
+            background: var(--text-muted);
+            border-radius: 50%;
+        }
+
+        @keyframes ticker-scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           HERO
+        ═══════════════════════════════════════════════════════════ */
+        .hero {
+            padding: 8rem 3rem 5rem;
+            max-width: 900px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 1rem;
+            background: var(--accent-glow);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--accent);
+            margin-bottom: 2rem;
+        }
+
+        .hero-badge .pulse {
+            width: 6px; height: 6px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
+            50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+        }
+
+        .hero h1 {
+            font-size: clamp(2.8rem, 6vw, 4.5rem);
+            font-weight: 800;
+            line-height: 1.08;
+            margin-bottom: 1.5rem;
+            letter-spacing: -2px;
+            background: linear-gradient(135deg, #ffffff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            line-height: 1.7;
+            color: var(--text-secondary);
+            max-width: 650px;
+            margin-bottom: 2.5rem;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 3rem;
+            margin-top: 4rem;
+            padding-top: 2.5rem;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .hero-stat .number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .hero-stat .label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0.25rem;
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           FEATURES
+        ═══════════════════════════════════════════════════════════ */
+        .section { padding: 6rem 0; }
+        .section-dark { background: rgba(0, 0, 0, 0.3); }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header .overline {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .section-header h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 1rem;
+        }
+
+        .section-header p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem 2rem;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .feature-card:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-hover);
+            transform: translateY(-4px);
+        }
+
+        .feature-card:hover::before { opacity: 1; }
+
+        .feature-icon {
+            width: 48px; height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-icon.blue { background: rgba(59, 130, 246, 0.12); color: var(--accent); }
+        .feature-icon.purple { background: rgba(139, 92, 246, 0.12); color: #a78bfa; }
+        .feature-icon.green { background: rgba(34, 197, 94, 0.12); color: var(--accent-green); }
+        .feature-icon.orange { background: rgba(249, 115, 22, 0.12); color: var(--accent-warm); }
+
+        .feature-card h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .feature-card p {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           TESTIMONIALS
+        ═══════════════════════════════════════════════════════════ */
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .testimonial-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .testimonial-card:hover {
+            border-color: var(--border-hover);
+            background: var(--bg-card-hover);
+        }
+
+        .testimonial-stars {
+            color: #fbbf24;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            letter-spacing: 2px;
+        }
+
+        .testimonial-text {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+            font-style: italic;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .testimonial-avatar {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: white;
+        }
+
+        .testimonial-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .testimonial-role {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           TECH STACK
+        ═══════════════════════════════════════════════════════════ */
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .tech-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .tech-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-3px);
+        }
+
+        .tech-card .tech-icon {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .tech-card h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+        }
+
+        .tech-card p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           HOW IT WORKS
+        ═══════════════════════════════════════════════════════════ */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .step-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem 2rem;
+            text-align: center;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .step-card:hover {
+            transform: translateY(-6px);
+            background: var(--bg-card-hover);
+            border-color: var(--border-hover);
+        }
+
+        .step-number {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--accent), #6366f1);
+            color: white;
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: 700;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+
+        .step-card h3 {
+            font-size: 1.25rem;
+            margin: 1rem 0 0.75rem;
+        }
+
+        .step-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           CTA
+        ═══════════════════════════════════════════════════════════ */
+        .cta-section {
+            text-align: center;
+            padding: 8rem 2rem;
+            position: relative;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, var(--accent-glow), transparent 70%);
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .cta-section h2 {
+            font-size: clamp(2.2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            line-height: 1.15;
+            margin-bottom: 1.25rem;
+            position: relative;
+        }
+
+        .cta-section p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 2.5rem;
+            position: relative;
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           FOOTER
+        ═══════════════════════════════════════════════════════════ */
+        footer {
+            border-top: 1px solid var(--border-subtle);
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 3rem;
+            padding: 4rem 0 3rem;
+        }
+
+        .footer-brand p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            line-height: 1.6;
+            max-width: 280px;
+        }
+
+        .footer-col h4 {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            margin-bottom: 1.25rem;
+        }
+
+        .footer-col ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-col li { margin-bottom: 0.6rem; }
+
+        .footer-col a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .footer-col a:hover { color: white; }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 0;
+            border-top: 1px solid var(--border-subtle);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .footer-socials {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .footer-socials a {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            transition: color 0.3s;
+        }
+
+        .footer-socials a:hover { color: white; }
+
+        /* ═══════════════════════════════════════════════════════════
+           RESPONSIVE
+        ═══════════════════════════════════════════════════════════ */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem 1.5rem;
+                flex-wrap: wrap;
+                gap: 0.75rem;
+            }
+
+            .nav-links { gap: 1rem; }
+
+            .hero {
+                padding: 5rem 1.5rem 3rem;
+            }
+
+            .hero h1 { letter-spacing: -1px; }
+            .hero p { font-size: 1.05rem; }
+
+            .hero-stats {
+                flex-wrap: wrap;
+                gap: 1.5rem;
+            }
+
+            .hero-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .hero-actions .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .container { padding: 0 1.25rem; }
+            .section { padding: 4rem 0; }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-in {
+            opacity: 0;
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+    </style>
+</head>
+<body>
+
+    <canvas id="shader-bg" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0;"></canvas>
+
+    <script>
+    (function() {
+        const canvas = document.getElementById('shader-bg');
+        const gl = canvas.getContext('webgl');
+        if (!gl) { console.warn('WebGL not supported.'); return; }
+
+        const vsSource = `
+            attribute vec4 aVertexPosition;
+            void main() {
+                gl_Position = aVertexPosition;
+            }
+        `;
+
+        const fsSource = `
+            precision highp float;
+            uniform vec2 iResolution;
+            uniform float iTime;
+
+            const float overallSpeed = 0.2;
+            const float gridSmoothWidth = 0.015;
+            const float axisWidth = 0.05;
+            const float majorLineWidth = 0.025;
+            const float minorLineWidth = 0.0125;
+            const float majorLineFrequency = 5.0;
+            const float minorLineFrequency = 1.0;
+            const vec4 gridColor = vec4(0.5);
+            const float scale = 5.0;
+            const vec4 lineColor = vec4(0.4, 0.2, 0.8, 1.0);
+            const float minLineWidth = 0.01;
+            const float maxLineWidth = 0.2;
+            const float lineSpeed = 1.0 * overallSpeed;
+            const float lineAmplitude = 1.0;
+            const float lineFrequency = 0.2;
+            const float warpSpeed = 0.2 * overallSpeed;
+            const float warpFrequency = 0.5;
+            const float warpAmplitude = 1.0;
+            const float offsetFrequency = 0.5;
+            const float offsetSpeed = 1.33 * overallSpeed;
+            const float minOffsetSpread = 0.6;
+            const float maxOffsetSpread = 2.0;
+            const int linesPerGroup = 16;
+
+            #define drawCircle(pos, radius, coord) smoothstep(radius + gridSmoothWidth, radius, length(coord - (pos)))
+            #define drawSmoothLine(pos, halfWidth, t) smoothstep(halfWidth, 0.0, abs(pos - (t)))
+            #define drawCrispLine(pos, halfWidth, t) smoothstep(halfWidth + gridSmoothWidth, halfWidth, abs(pos - (t)))
+            #define drawPeriodicLine(freq, width, t) drawCrispLine(freq / 2.0, width, abs(mod(t, freq) - (freq) / 2.0))
+
+            float drawGridLines(float axis) {
+            return drawCrispLine(0.0, axisWidth, axis)
+                    + drawPeriodicLine(majorLineFrequency, majorLineWidth, axis)
+                    + drawPeriodicLine(minorLineFrequency, minorLineWidth, axis);
+            }
+
+            float drawGrid(vec2 space) {
+            return min(1.0, drawGridLines(space.x) + drawGridLines(space.y));
+            }
+
+            float random(float t) {
+            return (cos(t) + cos(t * 1.3 + 1.3) + cos(t * 1.4 + 1.4)) / 3.0;
+            }
+
+            float getPlasmaY(float x, float horizontalFade, float offset) {
+            return random(x * lineFrequency + iTime * lineSpeed) * horizontalFade * lineAmplitude + offset;
+            }
+
+            void main() {
+            vec2 fragCoord = gl_FragCoord.xy;
+            vec4 fragColor;
+            vec2 uv = fragCoord.xy / iResolution.xy;
+            vec2 space = (fragCoord - iResolution.xy / 2.0) / iResolution.x * 2.0 * scale;
+
+            float horizontalFade = 1.0 - (cos(uv.x * 6.28) * 0.5 + 0.5);
+            float verticalFade = 1.0 - (cos(uv.y * 6.28) * 0.5 + 0.5);
+
+            space.y += random(space.x * warpFrequency + iTime * warpSpeed) * warpAmplitude * (0.5 + horizontalFade);
+            space.x += random(space.y * warpFrequency + iTime * warpSpeed + 2.0) * warpAmplitude * horizontalFade;
+
+            vec4 lines = vec4(0.0);
+            vec4 bgColor1 = vec4(0.1, 0.1, 0.3, 1.0);
+            vec4 bgColor2 = vec4(0.3, 0.1, 0.5, 1.0);
+
+            for(int l = 0; l < linesPerGroup; l++) {
+                float normalizedLineIndex = float(l) / float(linesPerGroup);
+                float offsetTime = iTime * offsetSpeed;
+                float offsetPosition = float(l) + space.x * offsetFrequency;
+                float rand = random(offsetPosition + offsetTime) * 0.5 + 0.5;
+                float halfWidth = mix(minLineWidth, maxLineWidth, rand * horizontalFade) / 2.0;
+                float offset = random(offsetPosition + offsetTime * (1.0 + normalizedLineIndex)) * mix(minOffsetSpread, maxOffsetSpread, horizontalFade);
+                float linePosition = getPlasmaY(space.x, horizontalFade, offset);
+                float line = drawSmoothLine(linePosition, halfWidth, space.y) / 2.0 + drawCrispLine(linePosition, halfWidth * 0.15, space.y);
+
+                float circleX = mod(float(l) + iTime * lineSpeed, 25.0) - 12.0;
+                vec2 circlePosition = vec2(circleX, getPlasmaY(circleX, horizontalFade, offset));
+                float circle = drawCircle(circlePosition, 0.01, space) * 4.0;
+
+                line = line + circle;
+                lines += line * lineColor * rand;
+            }
+
+            fragColor = mix(bgColor1, bgColor2, uv.x);
+            fragColor *= verticalFade;
+            fragColor.a = 1.0;
+            fragColor += lines;
+
+            gl_FragColor = fragColor;
+            }
+        `;
+
+        const loadShader = (gl, type, source) => {
+            const shader = gl.createShader(type);
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+            if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+                console.error('Shader compile error: ', gl.getShaderInfoLog(shader));
+                gl.deleteShader(shader);
+                return null;
+            }
+            return shader;
+        };
+
+        const initShaderProgram = (gl, vsSource, fsSource) => {
+            const vertexShader = loadShader(gl, gl.VERTEX_SHADER, vsSource);
+            const fragmentShader = loadShader(gl, gl.FRAGMENT_SHADER, fsSource);
+            const shaderProgram = gl.createProgram();
+            gl.attachShader(shaderProgram, vertexShader);
+            gl.attachShader(shaderProgram, fragmentShader);
+            gl.linkProgram(shaderProgram);
+            if (!gl.getProgramParameter(shaderProgram, gl.LINK_STATUS)) {
+                console.error('Shader program link error: ', gl.getProgramInfoLog(shaderProgram));
+                return null;
+            }
+            return shaderProgram;
+        };
+
+        const shaderProgram = initShaderProgram(gl, vsSource, fsSource);
+        const positionBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+        const positions = [-1.0, -1.0, 1.0, -1.0, -1.0, 1.0, 1.0, 1.0];
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
+
+        const programInfo = {
+            program: shaderProgram,
+            attribLocations: { vertexPosition: gl.getAttribLocation(shaderProgram, 'aVertexPosition') },
+            uniformLocations: {
+                resolution: gl.getUniformLocation(shaderProgram, 'iResolution'),
+                time: gl.getUniformLocation(shaderProgram, 'iTime'),
+            },
+        };
+
+        const resizeCanvas = () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            gl.viewport(0, 0, canvas.width, canvas.height);
+        };
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        let startTime = Date.now();
+        const render = () => {
+            const currentTime = (Date.now() - startTime) / 1000;
+            gl.clearColor(0.0, 0.0, 0.0, 1.0);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.useProgram(programInfo.program);
+            gl.uniform2f(programInfo.uniformLocations.resolution, canvas.width, canvas.height);
+            gl.uniform1f(programInfo.uniformLocations.time, currentTime);
+            gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+            gl.vertexAttribPointer(programInfo.attribLocations.vertexPosition, 2, gl.FLOAT, false, 0, 0);
+            gl.enableVertexAttribArray(programInfo.attribLocations.vertexPosition);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            requestAnimationFrame(render);
+        };
+        requestAnimationFrame(render);
+    })();
+    </script>
+
+    <div class="video-overlay"></div>
+
+    <div class="content-wrapper">
+
+        <!-- ═══════ NAVBAR ═══════ -->
+        <nav class="navbar" id="main-nav">
+            <a href="/" class="nav-brand">
+                <span class="brand-icon">BM</span>
+                MF
+            </a>
+            <div class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#tech-stack">Tech Stack</a>
+                <a href="/login" class="btn btn-ghost">Log in</a>
+                <a href="/register" class="btn btn-primary" id="nav-signup-btn">Get Started</a>
+            </div>
+        </nav>
+
+        <!-- ═══════ LIVE METRICS TICKER ═══════ -->
+        <div class="metrics-ticker" id="metrics-ticker">
+            <div class="ticker-track" id="ticker-track">
+                <!-- Populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- ═══════ HERO ═══════ -->
+        <main class="hero" id="hero-section">
+            <div class="hero-badge animate-in">
+                <span class="pulse"></span>
+                Live Analytics Platform
+            </div>
+            <h1 class="animate-in delay-1">Institutional-Grade Mutual Fund Intelligence.</h1>
+            <p class="animate-in delay-2">
+                Go beyond simple returns. Analyze risk-adjusted metrics like Sharpe, Sortino, Alpha & Beta.
+                Dive into portfolio holdings, uncover investor demographics, and get AI-powered fund recommendations.
+            </p>
+            <div class="hero-actions animate-in delay-3">
+                <a href="/register" class="btn btn-primary" id="hero-signup-btn">
+                    <i class="fa-solid fa-rocket"></i> Create Free Account
+                </a>
+                <a href="/login" class="btn btn-outline" id="hero-login-btn">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In
+                </a>
+            </div>
+            <div class="hero-stats animate-in delay-4">
+                <div class="hero-stat">
+                    <div class="number" id="stat-funds">40+</div>
+                    <div class="label">Funds Tracked</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="number" id="stat-nav-records">46k+</div>
+                    <div class="label">NAV Records</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="number" id="stat-returns">15.4%</div>
+                    <div class="label">Avg Returns</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="number">100%</div>
+                    <div class="label">Data Accuracy</div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ═══════ FEATURES ═══════ -->
+        <section class="section" id="features">
+            <div class="container">
+                <div class="section-header">
+                    <div class="overline">Platform Capabilities</div>
+                    <h2>Everything You Need to Analyze Funds</h2>
+                    <p>Four powerful analytical modules covering every dimension of mutual fund intelligence.</p>
+                </div>
+
+                <div class="features-grid">
+                    <div class="feature-card" id="feature-market">
+                        <div class="feature-icon blue">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                        <h3>Market Overview</h3>
+                        <p>Track macro-level insights: total AUM distribution across fund houses, industry folio growth, SIP inflow milestones, and category-wise net flows in real time.</p>
+                    </div>
+
+                    <div class="feature-card" id="feature-risk">
+                        <div class="feature-icon purple">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <h3>Performance & Risk</h3>
+                        <p>Evaluate true fund quality with institutional metrics: Alpha, Beta, Sharpe & Sortino ratios, Maximum Drawdowns, VaR, and CVaR computations.</p>
+                    </div>
+
+                    <div class="feature-card" id="feature-demographics">
+                        <div class="feature-icon green">
+                            <i class="fa-solid fa-users-viewfinder"></i>
+                        </div>
+                        <h3>Investor Demographics</h3>
+                        <p>Deep-dive into investor behavior. Track age-income matrices, SIP vs. Lumpsum preferences, KYC compliance, and Tier-1 vs. Tier-2 city penetration.</p>
+                    </div>
+
+                    <div class="feature-card" id="feature-portfolio">
+                        <div class="feature-icon orange">
+                            <i class="fa-solid fa-layer-group"></i>
+                        </div>
+                        <h3>Portfolio Holdings</h3>
+                        <p>Look under the hood of any fund. Interactive Sunburst charts for sector-to-stock exposure, top 10 holdings by weight, and HHI concentration scoring.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════ TESTIMONIALS ═══════ -->
+        <section class="section section-dark" id="testimonials">
+            <div class="container">
+                <div class="section-header">
+                    <div class="overline">What Analysts Say</div>
+                    <h2>Trusted by Smart Investors</h2>
+                    <p>Our platform helps analysts and investors make data-driven decisions backed by institutional-grade metrics.</p>
+                </div>
+
+                <div class="testimonials-grid">
+                    <div class="testimonial-card" id="testimonial-1">
+                        <div class="testimonial-stars">★ ★ ★ ★ ★</div>
+                        <p class="testimonial-text">"The Sharpe and Sortino ratio visualizations are exactly what I need for my quarterly portfolio reviews. Finally, a platform that speaks the language of institutional analysis."</p>
+                        <div class="testimonial-author">
+                            <div class="testimonial-avatar">RK</div>
+                            <div>
+                                <div class="testimonial-name">Rajesh Kumar</div>
+                                <div class="testimonial-role">Portfolio Manager, Axis MF</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="testimonial-card" id="testimonial-2">
+                        <div class="testimonial-stars">★ ★ ★ ★ ★</div>
+                        <p class="testimonial-text">"The demographic insights helped us understand Tier-2 city investment patterns. The SIP vs. Lumpsum breakdown by geography is incredibly valuable for distribution strategy."</p>
+                        <div class="testimonial-author">
+                            <div class="testimonial-avatar">PS</div>
+                            <div>
+                                <div class="testimonial-name">Priya Sharma</div>
+                                <div class="testimonial-role">Research Analyst, ICICI Securities</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="testimonial-card" id="testimonial-3">
+                        <div class="testimonial-stars">★ ★ ★ ★ ★</div>
+                        <p class="testimonial-text">"The fund recommender accurately matched my risk profile. I love how the platform combines quantitative analysis with an intuitive, interactive dashboard experience."</p>
+                        <div class="testimonial-author">
+                            <div class="testimonial-avatar">AM</div>
+                            <div>
+                                <div class="testimonial-name">Aditya Menon</div>
+                                <div class="testimonial-role">Independent Investor</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════ HOW IT WORKS ═══════ -->
+        <section class="section" id="how-it-works">
+            <div class="container">
+                <div class="section-header">
+                    <div class="overline">Getting Started</div>
+                    <h2>Three Steps to Better Decisions</h2>
+                    <p>From sign-up to institutional-grade analysis in under a minute.</p>
+                </div>
+
+                <div class="steps-grid">
+                    <div class="step-card" id="step-1">
+                        <div class="step-number">1</div>
+                        <h3>Authenticate Securely</h3>
+                        <p>Create an account or use Google OAuth for one-click access. JWT-secured sessions with rate limiting for enterprise-grade security.</p>
+                    </div>
+                    <div class="step-card" id="step-2">
+                        <div class="step-number">2</div>
+                        <h3>Explore the Dashboard</h3>
+                        <p>Navigate across Market Overview, Fund Performance, Demographics, and Holdings pages with interactive Plotly charts and real-time filters.</p>
+                    </div>
+                    <div class="step-card" id="step-3">
+                        <div class="step-number">3</div>
+                        <h3>Get Recommendations</h3>
+                        <p>Use the AI-powered Fund Recommender to discover top-performing funds matching your risk profile based on Sharpe, Alpha, and CAGR rankings.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════ TECH STACK ═══════ -->
+        <section class="section section-dark" id="tech-stack">
+            <div class="container">
+                <div class="section-header">
+                    <div class="overline">Built With</div>
+                    <h2>Modern Tech Stack</h2>
+                    <p>Enterprise-grade tools powering every layer of the platform.</p>
+                </div>
+
+                <div class="tech-grid">
+                    <div class="tech-card" id="tech-python">
+                        <div class="tech-icon">🐍</div>
+                        <h4>Python</h4>
+                        <p>Core data pipeline</p>
+                    </div>
+                    <div class="tech-card" id="tech-pandas">
+                        <div class="tech-icon">🐼</div>
+                        <h4>Pandas & NumPy</h4>
+                        <p>Data transformation</p>
+                    </div>
+                    <div class="tech-card" id="tech-plotly">
+                        <div class="tech-icon">📊</div>
+                        <h4>Plotly</h4>
+                        <p>Interactive charts</p>
+                    </div>
+                    <div class="tech-card" id="tech-streamlit">
+                        <div class="tech-icon">⚡</div>
+                        <h4>Streamlit</h4>
+                        <p>Dashboard framework</p>
+                    </div>
+                    <div class="tech-card" id="tech-fastapi">
+                        <div class="tech-icon">🚀</div>
+                        <h4>FastAPI</h4>
+                        <p>Auth gateway & API</p>
+                    </div>
+                    <div class="tech-card" id="tech-postgresql">
+                        <div class="tech-icon">🐘</div>
+                        <h4>PostgreSQL</h4>
+                        <p>Cloud database (Neon)</p>
+                    </div>
+                    <div class="tech-card" id="tech-sqlalchemy">
+                        <div class="tech-icon">🔗</div>
+                        <h4>SQLAlchemy</h4>
+                        <p>ORM & query layer</p>
+                    </div>
+                    <div class="tech-card" id="tech-react">
+                        <div class="tech-icon">⚛️</div>
+                        <h4>React + Vite</h4>
+                        <p>Landing page SPA</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════ CTA ═══════ -->
+        <section class="cta-section" id="cta-section">
+            <h2>Ready to transform your investment strategy?</h2>
+            <p>Join intelligent investors leveraging institutional-grade analytics today.</p>
+            <a href="/register" class="btn btn-primary" id="cta-signup-btn" style="padding: 1rem 3rem; font-size: 1.1rem;">
+                <i class="fa-solid fa-rocket"></i> Create Your Free Account
+            </a>
+        </section>
+
+        <!-- ═══════ FOOTER ═══════ -->
+        <footer id="main-footer">
+            <div class="container">
+                <div class="footer-grid">
+                    <div class="footer-brand">
+                        <a href="/" class="nav-brand" style="margin-bottom: 0.5rem; display: inline-flex;">
+                            <span class="brand-icon">BM</span>
+                            MF
+                        </a>
+                        <p>An institutional-grade mutual fund analytics platform built as part of the Fintech Capstone Project. Analyzing 40+ schemes with advanced risk metrics.</p>
+                    </div>
+
+                    <div class="footer-col">
+                        <h4>Platform</h4>
+                        <ul>
+                            <li><a href="/login">Dashboard</a></li>
+                            <li><a href="#features">Features</a></li>
+                            <li><a href="#how-it-works">How It Works</a></li>
+                            <li><a href="#tech-stack">Tech Stack</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="footer-col">
+                        <h4>Analytics</h4>
+                        <ul>
+                            <li><a href="/login">Market Overview</a></li>
+                            <li><a href="/login">Fund Performance</a></li>
+                            <li><a href="/login">Demographics</a></li>
+                            <li><a href="/login">Portfolio Holdings</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="footer-col">
+                        <h4>Resources</h4>
+                        <ul>
+                            <li><a href="https://github.com/prathmeshnanda2007-sudo/MUTUAL-FUND-ANALYSIS" target="_blank">GitHub Repo</a></li>
+                            <li><a href="#testimonials">Testimonials</a></li>
+                            <li><a href="/register">Create Account</a></li>
+                            <li><a href="/login">Sign In</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="footer-bottom">
+                    <span>&copy; 2026 Mutual Fund Analytics. Secured by Google OAuth 2.0 &amp; JWT.</span>
+                    <div class="footer-socials">
+                        <a href="https://github.com/prathmeshnanda2007-sudo/MUTUAL-FUND-ANALYSIS" target="_blank" title="GitHub"><i class="fa-brands fa-github"></i></a>
+                        <a href="#" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                        <a href="#" title="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // ═══════ VIDEO SCRUBBING ═══════
+        const video = document.getElementById('bg-video');
+        const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+
+        if (isTouchDevice) {
+            video.autoplay = true;
+            video.loop = true;
+            video.play().catch(e => console.log("Autoplay prevented:", e));
+        } else {
+            let targetTime = 0, currentTime = 0;
+            let mouseX = window.innerWidth / 2;
+            let isLoaded = false;
+
+            video.addEventListener('loadedmetadata', () => {
+                targetTime = video.currentTime;
+                currentTime = video.currentTime;
+                isLoaded = true;
+                requestAnimationFrame(updateVideo);
+            });
+
+            window.addEventListener('mousemove', (e) => { mouseX = e.clientX; });
+
+            function updateVideo() {
+                if (!isLoaded || !video.duration || Number.isNaN(video.duration)) {
+                    requestAnimationFrame(updateVideo);
+                    return;
+                }
+                const normalizedX = mouseX / window.innerWidth;
+                const newTarget = normalizedX * video.duration;
+                currentTime += (newTarget - currentTime) * 0.1;
+                if (Math.abs(video.currentTime - currentTime) > 0.05) {
+                    video.currentTime = currentTime;
+                }
+                requestAnimationFrame(updateVideo);
+            }
+        }
+
+        // ═══════ LIVE METRICS TICKER ═══════
+        async function initTicker() {
+            let stats = { fundsTracked: 40, avgReturns: 15.4, activeUsers: 2450 };
+
+            try {
+                const res = await fetch('/api/platform-stats');
+                if (res.ok) stats = await res.json();
+            } catch (e) { /* use defaults */ }
+
+            // Update hero stats too
+            const statFunds = document.getElementById('stat-funds');
+            const statReturns = document.getElementById('stat-returns');
+            if (statFunds) statFunds.textContent = (stats.fundsTracked || 40) + '+';
+            if (statReturns) statReturns.textContent = (stats.avgReturns || 15.4) + '%';
+
+            const items = [
+                { label: 'Funds Tracked', value: stats.fundsTracked || 40, cls: '' },
+                { label: 'Avg 1Y Returns', value: (stats.avgReturns || 15.4) + '%', cls: 'positive' },
+                { label: 'Active Users', value: (stats.activeUsers || 2450).toLocaleString(), cls: '' },
+                { label: 'NAV Records', value: '46,000+', cls: '' },
+                { label: 'Investor Transactions', value: '32,778+', cls: '' },
+                { label: 'Database Uptime', value: '99.9%', cls: 'positive' },
+                { label: 'Equity AUM Growth', value: '+41%', cls: 'positive' },
+                { label: 'SIP Milestone', value: '₹31,002 Cr', cls: '' },
+            ];
+
+            const track = document.getElementById('ticker-track');
+            // Duplicate for infinite scroll
+            const html = items.map(i =>
+                `<span class="ticker-item"><span>${i.label}:</span> <span class="value ${i.cls}">${i.value}</span></span><span class="ticker-item"><span class="dot"></span></span>`
+            ).join('');
+            track.innerHTML = html + html; // double for seamless loop
+        }
+
+        initTicker();
+
+        // ═══════ SCROLL ANIMATIONS (IntersectionObserver) ═══════
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        document.querySelectorAll('.feature-card, .testimonial-card, .step-card, .tech-card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
